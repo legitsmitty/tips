@@ -13,7 +13,10 @@
   /* ===== SETTINGS ===== */
   window.SITE = {
     // Stripe Payment Link (customer chooses amount), e.g. https://buy.stripe.com/xxxx
-    tipLink: "https://buy.stripe.com/5kQ6oH6VD7yK0xv2iV28800",
+    tipLink: "https://buy.stripe.com/5kQ6oH6VD7yK0xv2iV28800", // fallback only
+    tallyFormId: "rD6O9o",
+    presets: [3, 5, 10],
+    defaultAmount: 5,
     instagram: "https://www.instagram.com/legit.smitty/",
     substack: "https://legitsmitty.substack.com/"
   };
@@ -47,6 +50,19 @@
   footer a:hover{color:#222}
   @media (prefers-reduced-motion:reduce){.btn{transition:none}}
   .scan span{display:inline-block;white-space:pre}
+  .jar{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0}
+  .chips{display:flex;gap:10px;justify-content:center}
+  .chip{font:inherit;font-size:18px;background:#fff;color:#222;border:1.5px solid #222;padding:8px 16px;cursor:pointer;transition:background .12s ease,color .12s ease}
+  .chip:hover{background:#f1f1f1}
+  .chip[aria-pressed="true"]{background:#222;color:#fff}
+  .chip:focus-visible,.amt input:focus-visible{outline:2px dashed #222;outline-offset:3px}
+  .amt{display:flex;align-items:center;border:1.5px solid #222;padding:6px 12px;width:150px}
+  .amt .cur{font-size:22px;margin-right:6px}
+  .amt input{font:inherit;font-size:22px;border:0;width:100%;outline:none;background:transparent;color:#222;-moz-appearance:textfield}
+  .amt input::-webkit-outer-spin-button,.amt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .err{min-height:1.2em;margin:-6px 0 0;font-size:14px;color:#a33}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  button.btn{font:inherit;font-size:20px;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -60,7 +76,16 @@
 <main>
   <div class="wrap">
     <h1 class="scan" id="name">Legit Smitty</h1>
-    <a class="btn scan-btn" id="tip" href="#" target="_blank" rel="noopener">Leave a tip</a>
+    <form class="jar" id="jar" novalidate>
+      <div class="chips" role="group" aria-label="Tip amount" id="chips"></div>
+      <label class="amt">
+        <span class="sr">Tip amount in dollars</span>
+        <span class="cur">$</span>
+        <input id="amount" type="number" inputmode="decimal" min="1" max="1000" step="1" value="5" aria-describedby="err">
+      </label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" id="tip" type="submit">Tip $5</button>
+    </form>
   </div>
 </main>
 <footer>
@@ -71,9 +96,6 @@
 (function(){
   var S = window.SITE || {};
   var ok = function(u){ return /^https:\/\//.test(String(u||"")); };
-  var tip = document.getElementById("tip");
-  if (ok(S.tipLink)) { tip.href = S.tipLink; }
-  else { tip.setAttribute("aria-disabled","true"); tip.textContent = "Tip jar coming soon"; tip.removeAttribute("href"); }
   var ig = document.getElementById("ig"), ss = document.getElementById("ss");
   if (ok(S.instagram)) ig.href = S.instagram; else ig.remove();
   if (ok(S.substack)) ss.href = S.substack; else ss.remove();
@@ -108,6 +130,42 @@
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var f = 0; apply(0);
   if (!reduce) setInterval(function(){ f = (f+1) % FRAMES; apply(f); }, STEP);
+})();
+</script>
+<script>
+(function(){
+  var S = window.SITE || {};
+  var fid = String(S.tallyFormId||"").replace(/[^A-Za-z0-9]/g,"");
+  var input = document.getElementById("amount"), btn = document.getElementById("tip"), err = document.getElementById("err"), chips = document.getElementById("chips");
+  var presets = S.presets || [3,5,10];
+  input.value = S.defaultAmount || 5;
+  presets.forEach(function(v){
+    var b = document.createElement("button"); b.type="button"; b.className="chip"; b.textContent="$"+v; b.dataset.v=v;
+    b.addEventListener("click", function(){ input.value=v; sync(); });
+    chips.appendChild(b);
+  });
+  function amt(){ var n = parseFloat(input.value); return isFinite(n) ? Math.round(n*100)/100 : NaN; }
+  function fmt(n){ return n % 1 ? n.toFixed(2) : String(n); }
+  function sync(){
+    var n = amt();
+    [].forEach.call(chips.children, function(c){ c.setAttribute("aria-pressed", String(Number(c.dataset.v)===n)); });
+    btn.textContent = (n >= 1) ? "Tip $" + fmt(n) : "Tip";
+    err.textContent = "";
+  }
+  input.addEventListener("input", sync); sync();
+  if (fid){ var s=document.createElement("script"); s.src="https://tally.so/widgets/embed.js"; s.async=true; document.body.appendChild(s); }
+  document.getElementById("jar").addEventListener("submit", function(e){
+    e.preventDefault();
+    var n = amt();
+    if (!(n >= 1)) { err.textContent = "Minimum tip is $1."; input.focus(); return; }
+    if (n > 1000) { err.textContent = "Max tip is $1,000."; input.focus(); return; }
+    if (!fid) { if (/^https:\/\//.test(S.tipLink||"")) window.open(S.tipLink, "_blank", "noopener"); return; }
+    if (window.Tally && window.Tally.openPopup) {
+      window.Tally.openPopup(fid, { layout: "modal", width: 460, overlay: true, hiddenFields: { amount: fmt(n) } });
+    } else {
+      window.open("https://tally.so/r/" + fid + "?amount=" + encodeURIComponent(fmt(n)), "_blank", "noopener");
+    }
+  });
 })();
 </script>
 </body>
