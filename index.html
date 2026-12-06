@@ -7,7 +7,7 @@
 <meta name="description" content="Leave Legit Smitty a tip.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 
 <script>
   /* ===== SETTINGS ===== */
@@ -24,16 +24,16 @@
   html,body{height:100%}
   body{
     margin:0;background:#fff;color:#222;
-    font-family:"Courier Prime","Courier New",ui-monospace,monospace;
+    font-family:"Special Elite","Courier New",ui-monospace,monospace;
     font-size:18px;line-height:1.6;
     display:flex;flex-direction:column;
   }
   main{flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;text-align:center}
   .wrap{max-width:440px}
-  h1{font-weight:700;font-size:clamp(34px,8vw,52px);letter-spacing:-.01em;line-height:1.05;margin:0 0 30px}
+  h1{font-weight:400;font-size:clamp(38px,9vw,60px);letter-spacing:.01em;line-height:1.05;margin:0 0 30px;color:#1b1b1b;filter:url(#ink);text-shadow:.6px .4px 0 rgba(0,0,0,.35),-.4px -.2px 0 rgba(0,0,0,.2)}
   p{margin:0 0 34px;color:#444}
   .btn{
-    display:inline-block;font:inherit;font-weight:700;font-size:19px;
+    display:inline-block;font:inherit;font-weight:400;font-size:20px;letter-spacing:.04em;
     color:#fff;background:#222;text-decoration:none;
     border:1.5px solid #222;padding:13px 34px;cursor:pointer;
     transition:background .15s ease,color .15s ease;
@@ -49,6 +49,9 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+</svg>
 <main>
   <div class="wrap">
     <h1>Legit Smitty</h1>
